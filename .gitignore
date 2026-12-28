@@ -1,0 +1,12 @@
+# Segredos locais (nunca versionar)
+.env
+.env.*
+*.key
+*.secret
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Temporários
+.tmp/

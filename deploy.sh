@@ -59,6 +59,11 @@ echo "Mongo ficou disponivel"
 echo "======================================"
 echo "Aplicando prometheus da aplicação"
 
+kubectl apply -f ./k8s/monitoring/cadvisor.yaml
+kubectl rollout status \
+  daemonset/cadvisor \
+  --timeout=120s
+
 kubectl apply -f ./k8s/prometheus/configmap.yaml
 kubectl apply -f ./k8s/prometheus/deployment.yaml
 
