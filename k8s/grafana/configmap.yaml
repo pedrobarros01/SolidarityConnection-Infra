@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: grafana-datasources
-  namespace: default
+  namespace: solidarity
 data:
   datasources.yaml: |
     apiVersion: 1

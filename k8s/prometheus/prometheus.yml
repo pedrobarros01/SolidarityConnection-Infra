@@ -16,11 +16,11 @@ scrape_configs:
           tier: 'monitoring'
 
   # Monitoramento da aplicação .NET FCG-Cloud-Game - User
-  - job_name: 'users-api'
+  - job_name: 'solidarity-connection-users-service'
     scrape_interval: 10s # Coleta mais frequente para a aplicação
     metrics_path: '/metrics' # Endpoint exposto pelo prometheus-net
     static_configs:
-      - targets: ['users-api:8080']
+      - targets: ['solidarity-connection-users-service:8080']
         labels:
           app: 'users-api'
           tier: 'application'
@@ -28,7 +28,7 @@ scrape_configs:
           framework: 'aspnetcore'
 
   # Monitoramento da aplicação .NET FCG-Cloud-Game - Catalog
-  - job_name: 'catalog-api'
+  - job_name: 'campaign-api'
     scrape_interval: 10s # Coleta mais frequente para a aplicação
     metrics_path: '/metrics' # Endpoint exposto pelo prometheus-net
     static_configs:

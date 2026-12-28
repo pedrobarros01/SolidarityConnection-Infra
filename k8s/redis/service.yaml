@@ -2,6 +2,7 @@
 kind: Service
 metadata:
   name: redis
+  namespace: solidarity
 spec:
   selector:
     app: redis

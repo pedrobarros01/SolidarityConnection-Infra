@@ -6,6 +6,14 @@ echo "======================================"
 echo "Aplicando infraestrutura..."
 echo "======================================"
 
+echo "Garantindo namespace solidarity"
+
+kubectl apply -f ./k8s/namespace.yaml
+
+echo "Aplicando storageclass"
+
+kubectl apply -f ./k8s/storageclass.yaml
+
 echo "Aplicando rabbitmq"
 
 kubectl apply -f ./k8s/rabbitmq

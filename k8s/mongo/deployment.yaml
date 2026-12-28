@@ -2,6 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mongo
+  namespace: solidarity
   labels:
     app: mongo
 spec:
@@ -37,15 +38,17 @@ spec:
         - name: mongo-data
           mountPath: /data/db
         livenessProbe:
-          exec:
-            command: ["mongosh", "-u", "solid_user", "-p", "solid_password", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
-          initialDelaySeconds: 15
+          tcpSocket:
+            port: 27017
+          initialDelaySeconds: 30
           periodSeconds: 10
+          timeoutSeconds: 5
         readinessProbe:
-          exec:
-            command: ["mongosh", "-u", "solid_user", "-p", "solid_password", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
+          tcpSocket:
+            port: 27017
           initialDelaySeconds: 15
           periodSeconds: 10
+          timeoutSeconds: 5
       volumes:
       - name: mongo-data
         emptyDir: {}

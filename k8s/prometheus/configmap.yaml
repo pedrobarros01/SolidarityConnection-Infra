@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: prometheus-config
-  namespace: default
+  namespace: solidarity
 data:
   prometheus.yml: |
     global:
@@ -37,35 +37,35 @@ data:
           - source_labels: [__meta_kubernetes_node_name]
             target_label: node
 
-      - job_name: 'users-api'
+      - job_name: 'solidarity-connection-users-service'
         scrape_interval: 10s
         metrics_path: '/metrics'
         kubernetes_sd_configs:
           - role: pod
             namespaces:
               names:
-                - default
+                - solidarity
         relabel_configs:
           - source_labels: [__meta_kubernetes_pod_label_app]
             action: keep
-            regex: users-api
+            regex: solidarity-connection-users-service
           - source_labels: [__meta_kubernetes_pod_name]
             target_label: pod
           - source_labels: [__meta_kubernetes_namespace]
             target_label: namespace
       
-      - job_name: 'catalog-api'
+      - job_name: 'campaign-api'
         scrape_interval: 10s
         metrics_path: '/metrics'
         kubernetes_sd_configs:
           - role: pod
             namespaces:
               names:
-                - default
+                - solidarity
         relabel_configs:
           - source_labels: [__meta_kubernetes_pod_label_app]
             action: keep
-            regex: catalog-api
+            regex: campaign-api
           - source_labels: [__meta_kubernetes_pod_name]
             target_label: pod
           - source_labels: [__meta_kubernetes_namespace]

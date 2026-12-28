@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: grafana
-  namespace: default
+  namespace: solidarity
   labels:
     app: grafana
 spec:
@@ -23,9 +23,15 @@ spec:
           name: http
         env:
         - name: GF_SECURITY_ADMIN_USER
-          value: "admin"
+          valueFrom:
+            secretKeyRef:
+              name: grafana-secret
+              key: grafana-username
         - name: GF_SECURITY_ADMIN_PASSWORD
-          value: "admin"
+          valueFrom:
+            secretKeyRef:
+              name: grafana-secret
+              key: grafana-password
         - name: GF_USERS_ALLOW_SIGN_UP
           value: "false"
         volumeMounts:
@@ -77,11 +83,11 @@ apiVersion: v1
 kind: Service
 metadata:
   name: grafana
-  namespace: default
+  namespace: solidarity
   labels:
     app: grafana
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: grafana
   ports:

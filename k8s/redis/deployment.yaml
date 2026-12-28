@@ -2,6 +2,7 @@
 kind: Deployment
 metadata:
   name: redis
+  namespace: solidarity
   labels:
     app: redis
 spec:
