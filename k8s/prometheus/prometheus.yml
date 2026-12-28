@@ -32,9 +32,9 @@ scrape_configs:
     scrape_interval: 10s # Coleta mais frequente para a aplicação
     metrics_path: '/metrics' # Endpoint exposto pelo prometheus-net
     static_configs:
-      - targets: ['catalog-api:8081']
+      - targets: ['campaign-api:8081']
         labels:
-          app: 'catalog-api'
+          app: 'campaign-api'
           tier: 'application'
           language: 'dotnet'
           framework: 'aspnetcore'

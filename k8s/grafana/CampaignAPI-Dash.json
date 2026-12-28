@@ -16,7 +16,7 @@
       "grafana.app/managedBy": "classic-file-provisioning",
       "grafana.app/managerId": "default",
       "grafana.app/sourceChecksum": "d4a7ca5b30ccf127785745e12ce6441b",
-      "grafana.app/sourcePath": "/var/lib/grafana/dashboards/CatalogAPI-Dash.json",
+      "grafana.app/sourcePath": "/var/lib/grafana/dashboards/CampaignAPI-Dash.json",
       "grafana.app/sourceTimestamp": "1788460904000",
       "grafana.app/folder": ""
     }
@@ -65,7 +65,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(http_requests_received_total{job=\"catalog-api\"}[5m])) * 60",
+                        "expr": "sum(rate(http_requests_received_total{job=\"campaign-api\"}[5m])) * 60",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -180,7 +180,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(\r\n  0.95,\r\n  rate(http_request_duration_seconds_bucket{job=\"catalog-api\"}[5m])\r\n) * 1000",
+                        "expr": "histogram_quantile(\r\n  0.95,\r\n  rate(http_request_duration_seconds_bucket{job=\"campaign-api\"}[5m])\r\n) * 1000",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -295,7 +295,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(\r\n  sum(rate(http_requests_received_total{job=\"catalog-api\", code=~\"[45]..\"}[5m]))\r\n  /\r\n  sum(rate(http_requests_received_total{job=\"catalog-api\"}[5m]))\r\n) * 100",
+                        "expr": "(\r\n  sum(rate(http_requests_received_total{job=\"campaign-api\", code=~\"[45]..\"}[5m]))\r\n  /\r\n  sum(rate(http_requests_received_total{job=\"campaign-api\"}[5m]))\r\n) * 100",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -380,7 +380,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(http_requests_received_total{job=\"catalog-api\"})",
+                        "expr": "sum(http_requests_received_total{job=\"campaign-api\"})",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -465,7 +465,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (status_family) (\r\n  label_replace(\r\n    increase(http_request_duration_seconds_count{job=\"catalog-api\"}[10m]),\r\n    \"status_family\",\r\n    \"${1}xx\",\r\n    \"code\",\r\n    \"(^\\\\d).+\"\r\n  )\r\n) \r\n",
+                        "expr": "sum by (status_family) (\r\n  label_replace(\r\n    increase(http_request_duration_seconds_count{job=\"campaign-api\"}[10m]),\r\n    \"status_family\",\r\n    \"${1}xx\",\r\n    \"code\",\r\n    \"(^\\\\d).+\"\r\n  )\r\n) \r\n",
                         "format": "time_series",
                         "instant": true,
                         "interval": "",
@@ -593,7 +593,7 @@
                             "scope": "resource",
                             "tag": "service.name",
                             "value": [
-                              "fcg-catalog-api"
+                              "campaign-api"
                             ],
                             "valueType": "string"
                           }
@@ -679,7 +679,7 @@
                       "spec": {
                         "direction": "backward",
                         "editorMode": "builder",
-                        "expr": "{app=\"catalog-api\"} |= ``",
+                        "expr": "{app=\"campaign-api\"} |= ``",
                         "queryType": "range"
                       },
                       "version": "v0"
@@ -854,7 +854,7 @@
       "timezone": "browser",
       "to": "now"
     },
-    "title": "Catalog API -Dash",
+    "title": "Campaign API -Dash",
     "variables": []
   }
 }

@@ -13,5 +13,5 @@ configMapGenerator:
   - name: grafana-dashboards
     files:
       - UsersAPI-Dash.json
-      - CatalogAPI-Dash.json
-      - PaymentsWorker-Dash.json
+      - CampaignAPI-Dash.json
+      - DoacaoWorker-Dash.json

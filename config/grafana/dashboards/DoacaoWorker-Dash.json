@@ -21,12 +21,12 @@
       "id": 1,
       "targets": [
         {
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\".*payments.*\", name!=\"\"}[5m]))",
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\".*doacao.*\", name!=\"\"}[5m]))",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
       ],
-      "title": "CPU do worker de payments",
+      "title": "CPU do worker de doacao",
       "type": "timeseries"
     },
     {
@@ -46,12 +46,12 @@
       "id": 2,
       "targets": [
         {
-          "expr": "container_memory_working_set_bytes{name=~\".*payments.*\", name!=\"\"}",
+          "expr": "container_memory_working_set_bytes{name=~\".*doacao.*\", name!=\"\"}",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
       ],
-      "title": "Memória do worker de payments",
+      "title": "Memória do worker de doacao",
       "type": "timeseries"
     },
     {
@@ -73,19 +73,19 @@
       },
       "targets": [
         {
-          "expr": "{container=~\".*payments.*\"}",
+          "expr": "{container=~\".*doacao.*\"}",
           "queryType": "range",
           "refId": "A"
         }
       ],
-      "title": "Logs do worker de payments",
+      "title": "Logs do worker de doacao",
       "type": "logs"
     }
   ],
   "schemaVersion": 39,
   "tags": [
     "containers",
-    "payments",
+    "doacao",
     "cpu",
     "memory",
     "logs"
@@ -94,7 +94,7 @@
     "from": "now-1h",
     "to": "now"
   },
-  "title": "Payments Worker - CPU, Memória e Logs",
-  "uid": "payments-worker-resources",
+  "title": "Doacao Worker - CPU, Memória e Logs",
+  "uid": "doacao-worker-resources",
   "version": 1
 }

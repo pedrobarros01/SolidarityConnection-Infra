@@ -21,12 +21,12 @@
       "id": 1,
       "targets": [
         {
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\".*payments.*\", name!=\"\"}[5m]))",
-          "legendFormat": "{{name}}",
+          "expr": "sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{pod=~\".*doacao.*\"}[5m]))",
+          "legendFormat": "{{namespace}}/{{pod}}",
           "refId": "A"
         }
       ],
-      "title": "CPU do worker de payments",
+      "title": "CPU do worker de Doação",
       "type": "timeseries"
     },
     {
@@ -46,12 +46,12 @@
       "id": 2,
       "targets": [
         {
-          "expr": "container_memory_working_set_bytes{name=~\".*payments.*\", name!=\"\"}",
-          "legendFormat": "{{name}}",
+          "expr": "sum by (namespace, pod) (container_memory_working_set_bytes{pod=~\".*doacao.*\"})",
+          "legendFormat": "{{namespace}}/{{pod}}",
           "refId": "A"
         }
       ],
-      "title": "Memória do worker de payments",
+      "title": "Memória do worker de Doação",
       "type": "timeseries"
     },
     {
@@ -73,19 +73,19 @@
       },
       "targets": [
         {
-          "expr": "{container=~\".*payments.*\"}",
+          "expr": "{container=~\".*doacao.*\"}",
           "queryType": "range",
           "refId": "A"
         }
       ],
-      "title": "Logs do worker de payments",
+      "title": "Logs do worker de Doação",
       "type": "logs"
     }
   ],
   "schemaVersion": 39,
   "tags": [
     "containers",
-    "payments",
+    "doacao",
     "cpu",
     "memory",
     "logs"
@@ -94,7 +94,7 @@
     "from": "now-1h",
     "to": "now"
   },
-  "title": "Payments Worker - CPU, Memória e Logs",
-  "uid": "payments-worker-resources",
+  "title": "Doação Worker - CPU, Memória e Logs",
+  "uid": "doacao-worker-resources",
   "version": 1
 }

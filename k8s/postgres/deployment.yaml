@@ -32,18 +32,18 @@ spec:
               name: postgres-secret
               key: postgres-password
         - name: POSTGRES_DB
-          value: fcg_main
+          value: solid_main
         volumeMounts:
         - name: postgres-data
           mountPath: /var/lib/postgresql/data
         livenessProbe:
           exec:
-            command: ["pg_isready", "-U", "fcg_user", "-d", "fcg_main"]
+            command: ["pg_isready", "-U", "solid_user", "-d", "solid_main"]
           initialDelaySeconds: 15
           periodSeconds: 10
         readinessProbe:
           exec:
-            command: ["pg_isready", "-U", "fcg_user", "-d", "fcg_main"]
+            command: ["pg_isready", "-U", "solid_user", "-d", "solid_main"]
           initialDelaySeconds: 15
           periodSeconds: 10
       volumes:

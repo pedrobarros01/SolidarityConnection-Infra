@@ -1,45 +1,45 @@
 version: '3.8'
 
 services:
-  fiapcloudgames:
+  solidaritydb:
     image: postgres:15-alpine
-    container_name: fcg-fiapcloudgames
+    container_name: solidaritydb
     environment:
-      POSTGRES_USER: fcg_user
-      POSTGRES_PASSWORD: fcg_password
-      POSTGRES_DB: fcg_main
+      POSTGRES_USER: solid_user
+      POSTGRES_PASSWORD: solid_password
+      POSTGRES_DB: solid_main
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fcg_user -d fcg_main"]
+      test: ["CMD-SHELL", "pg_isready -U solid_user -d solid_main"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - fcg-network
+      - solid-network
 
   rabbitmq:
     image: rabbitmq:3.12-management-alpine
-    container_name: fcg-rabbitmq
+    container_name: solid-rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: fcg_user
-      RABBITMQ_DEFAULT_PASS: fcg_password
+      RABBITMQ_DEFAULT_USER: solid_user
+      RABBITMQ_DEFAULT_PASS: solid_password
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "check_running"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
-      - fcg-network
+      - solid-network
 
   redis:
     image: redis:7-alpine
-    container_name: fcg-redis
+    container_name: solid-redis
     ports:
       - "6379:6379"
     healthcheck:
@@ -48,38 +48,38 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - fcg-network
+      - solid-network
 
   mongo:
     image: mongo:7
-    container_name: fcg-mongo
+    container_name: solid-mongo
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: fcg_user
-      MONGO_INITDB_ROOT_PASSWORD: fcg_password
-      MONGO_INITDB_DATABASE: fcg_catalog
+      MONGO_INITDB_ROOT_USERNAME: solid_user
+      MONGO_INITDB_ROOT_PASSWORD: solid_password
+      MONGO_INITDB_DATABASE: solid_campaign
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "-u", "fcg_user", "-p", "fcg_password", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "-u", "solid_user", "-p", "solid_password", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - fcg-network
+      - solid-network
 
   users:
     image: igoranthony12/users-api:latest
-    container_name: fcg-users
+    container_name: solid-users
     ports:
       - "8081:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=fiapcloudgames;Database=users;Username=fcg_user;Password=fcg_password
+      - ConnectionStrings__DefaultConnection=Host=solidaritydb;Database=users;Username=solid_user;Password=solid_password
       - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__Username=fcg_user
-      - RabbitMQ__Password=fcg_password
+      - RabbitMQ__Username=solid_user
+      - RabbitMQ__Password=solid_password
       - RabbitMQ__VirtualHost=/
       - Jwt__Key=ChaveSuperSecretaECompridaDeExemplo123!
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
@@ -89,17 +89,17 @@ services:
       rabbitmq:
         condition: service_healthy
     networks:
-      - fcg-network
+      - solid-network
 
-  catalog-worker-service:
-    image: drungas/fcgcatalogworker:latest
-    container_name: fcg-catalog-worker-service
+  doacao-worker-service:
+    image: drungas/solidcatalogworker:latest
+    container_name: solid-catalog-worker-service
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=fiapcloudgames;Database=catalog;Username=fcg_user;Password=fcg_password
+      - ConnectionStrings__DefaultConnection=Host=solidaritydb;Database=campaign;Username=solid_user;Password=solid_password
       - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__Username=fcg_user
-      - RabbitMQ__Password=fcg_password
+      - RabbitMQ__Username=solid_user
+      - RabbitMQ__Password=solid_password
       - RabbitMQ__VirtualHost=/
       - RabbitMQ__KeyQueuePaymentProcessed=payment.processed
     depends_on:
@@ -108,25 +108,25 @@ services:
       rabbitmq:
         condition: service_healthy
     networks:
-      - fcg-network
+      - solid-network
 
-  catalog:
-    image: devsergioh/fcg-catalog-api:1.2.0
-    container_name: fcg-catalog
+  campaign:
+    image: devsergioh/campaign-api:1.2.0
+    container_name: solid-campaign
     ports:
       - "8082:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=fiapcloudgames;Database=catalog;Username=fcg_user;Password=fcg_password
+      - ConnectionStrings__DefaultConnection=Host=solidaritydb;Database=campaign;Username=solid_user;Password=solid_password
       - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__Username=fcg_user
-      - RabbitMQ__Password=fcg_password
+      - RabbitMQ__Username=solid_user
+      - RabbitMQ__Password=solid_password
       - RabbitMQ__VirtualHost=/
       - "Redis__ConnectionString=redis:6379"
-      - "Redis__InstanceName=fcg:catalog:"
+      - "Redis__InstanceName=solid:campaign:"
       - Redis__DefaultTtlMinutes=15
-      - MongoDB__ConnectionString=mongodb://fcg_user:fcg_password@mongo:27017/fcg_catalog?authSource=admin
-      - MongoDB__DatabaseName=fcg_catalog
+      - MongoDB__ConnectionString=mongodb://solid_user:solid_password@mongo:27017/solid_campaign?authSource=admin
+      - MongoDB__DatabaseName=solid_catalog
       - Jwt__SigningKey=ChaveSuperSecretaECompridaDeExemplo123!
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
     depends_on:
@@ -139,51 +139,9 @@ services:
       mongo:
         condition: service_healthy
     networks:
-      - fcg-network
+      - solid-network
 
-  payments:
-    image: drungas/fcgpayments:latest
-    container_name: fcg-payments
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=fiapcloudgames;Database=payments;Username=fcg_user;Password=fcg_password
-      - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__VirtualHost=/
-      - RabbitMQ__Username=fcg_user
-      - RabbitMQ__Password=fcg_password
-      - RabbitMQ__KeyQueueOrderPlaced=order_placed
-      - RabbitMQ__KeyPublisher=payment.processed
-    depends_on:
-      fiapcloudgames:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - fcg-network
-
-  notifications:
-    image: igoranthony12/notification-api:latest
-    container_name: fcg-notifications
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=fiapcloudgames;Database=notifications;Username=fcg_user;Password=fcg_password
-      - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__Username=fcg_user
-      - RabbitMQ__Password=fcg_password
-      - RabbitMQ__VirtualHost=/
-      - Smtp__Host=smtp.gmail.com
-      - Smtp__Port=587
-      - Smtp__Username=exemplo@email
-      - Smtp__Password=exemplopassword
-      - Smtp__SenderName=Fiap Cloud Games
-      - Smtp__SenderEmail=exemplo@email
-    depends_on:
-      fiapcloudgames:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - fcg-network
+ 
 
   # ============================================================
   # Observabilidade (traduzido de k8s/)
@@ -191,7 +149,7 @@ services:
 
   tempo:
     image: grafana/tempo:main-ad33aa8-2070-1
-    container_name: fcg-tempo
+    container_name: solid-tempo
     command: ["-config.file=/etc/tempo/tempo.yaml"]
     ports:
       - "3200:3200"
@@ -201,11 +159,11 @@ services:
       - ./config/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
       - tempo_data:/var/tempo/traces
     networks:
-      - fcg-network
+      - solid-network
 
   loki:
     image: grafana/loki:2.9.3
-    container_name: fcg-loki
+    container_name: solid-loki
     command: ["-config.file=/etc/loki/loki.yaml"]
     ports:
       - "3100:3100"
@@ -213,11 +171,11 @@ services:
       - ./config/loki/loki.yaml:/etc/loki/loki.yaml:ro
       - loki_data:/loki
     networks:
-      - fcg-network
+      - solid-network
 
   promtail:
     image: grafana/promtail:2.9.3
-    container_name: fcg-promtail
+    container_name: solid-promtail
     command: ["-config.file=/etc/promtail/promtail.yaml"]
     ports:
       - "9080:9080"
@@ -230,11 +188,11 @@ services:
       loki:
         condition: service_started
     networks:
-      - fcg-network
+      - solid-network
 
   prometheus:
     image: prom/prometheus:latest
-    container_name: fcg-prometheus
+    container_name: solid-prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
@@ -245,28 +203,12 @@ services:
       - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     networks:
-      - fcg-network
+      - solid-network
 
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
-    container_name: fcg-cadvisor
-    privileged: true
-    ports:
-      - "8085:8080"
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:rw
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /sys:/sys:ro
-      - /var/lib/docker:/var/lib/docker:ro
-      - /dev/disk:/dev/disk:ro
-      - /etc/machine-id:/etc/machine-id:ro
-    networks:
-      - fcg-network
 
   grafana:
     image: grafana/grafana:latest
-    container_name: fcg-grafana
+    container_name: solid-grafana
     ports:
       - "3000:3000"
     environment:
@@ -285,7 +227,7 @@ services:
       loki:
         condition: service_started
     networks:
-      - fcg-network
+      - solid-network
 
   # ============================================================
   # Kong / Konga (traduzido de k8s/)
@@ -293,7 +235,7 @@ services:
 
   kong-database:
     image: postgres:11.16
-    container_name: fcg-kong-database
+    container_name: solid-kong-database
     ports:
       - "5433:5432"
     environment:
@@ -309,11 +251,11 @@ services:
       timeout: 5s
       retries: 20
     networks:
-      - fcg-network
+      - solid-network
 
   kong-migrations:
     image: kong:3.4
-    container_name: fcg-kong-migrations
+    container_name: solid-kong-migrations
     command: ["/bin/sh", "-c", "kong migrations bootstrap"]
     environment:
       KONG_DATABASE: postgres
@@ -327,11 +269,11 @@ services:
         condition: service_healthy
     restart: "no"
     networks:
-      - fcg-network
+      - solid-network
 
   kong-restore:
     image: kong:3.4
-    container_name: fcg-kong-restore
+    container_name: solid-kong-restore
     command: ["/bin/sh", "-c", "set -e; echo 'Aguardando PostgreSQL...'; until kong migrations list > /dev/null 2>&1; do echo 'Kong database ainda não está pronto...'; sleep 3; done; echo 'Banco do Kong disponível.'; echo 'Verificando se já existe configuração...'; SERVICE_COUNT=$$(kong config db_export /tmp/current.yaml >/dev/null 2>&1 && grep -c '^  - name:' /tmp/current.yaml || true); if [ \"$$SERVICE_COUNT\" -gt 0 ]; then echo 'Configuração existente encontrada. Backup NÃO será restaurado.'; exit 0; fi; echo 'Banco sem Services. Restaurando backup...'; echo 'Validando backup...'; kong config parse /backup/kong-backup.yaml; echo 'Backup válido.'; echo 'Importando configuração...'; kong config db_import /backup/kong-backup.yaml; echo 'Restore concluído!'"]
     environment:
       KONG_DATABASE: postgres
@@ -349,11 +291,11 @@ services:
         condition: service_completed_successfully
     restart: "no"
     networks:
-      - fcg-network
+      - solid-network
 
   kong:
     image: kong:3.4
-    container_name: fcg-kong
+    container_name: solid-kong
     ports:
       - "8000:8000"
       - "8443:8443"
@@ -390,22 +332,22 @@ services:
       kong-restore:
         condition: service_completed_successfully
     networks:
-      - fcg-network
+      - solid-network
 
   konga-prepare:
     image: pantsel/konga:latest
-    container_name: fcg-konga-prepare
+    container_name: solid-konga-prepare
     command: ["-c", "prepare", "-a", "postgres", "-u", "postgresql://kong:kong@kong-database:5432/konga"]
     depends_on:
       kong-database:
         condition: service_healthy
     restart: "no"
     networks:
-      - fcg-network
+      - solid-network
 
   konga:
     image: pantsel/konga:latest
-    container_name: fcg-konga
+    container_name: solid-konga
     ports:
       - "1337:1337"
     environment:
@@ -423,7 +365,7 @@ services:
       konga-prepare:
         condition: service_completed_successfully
     networks:
-      - fcg-network
+      - solid-network
 
 volumes:
   postgres_data:
@@ -434,5 +376,5 @@ volumes:
   kong_postgres_data:
 
 networks:
-  fcg-network:
+  solid-network:
     driver: bridge

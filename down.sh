@@ -58,7 +58,6 @@ echo "Descendo prometheus..."
 
 kubectl delete -f ./k8s/prometheus/configmap.yaml
 kubectl delete -f ./k8s/prometheus/deployment.yaml
-kubectl delete -f ./k8s/monitoring/cadvisor.yaml
 
 echo "Prometheus desceu"
 

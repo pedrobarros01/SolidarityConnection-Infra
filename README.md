@@ -82,7 +82,7 @@ O arquivo `docker-compose.yml` na raiz sobe os cinco microsserviços juntamente 
 
 ## ☸️ Deploy no Kubernetes (k8s)
 
-Os manifestos contidos na pasta `/k8s` sobem os serviços compartilhados de infraestrutura (PostgreSQL, RabbitMQ, Redis, MongoDB, Prometheus, cAdvisor, Tempo, Loki, Promtail, Grafana, Kong e Konga) no namespace ativo (por padrão, `default`). A comunicação interna é realizada de forma transparente utilizando a resolução de nomes de serviço do Kubernetes (`rabbitmq:5672`, `postgres:5432`, `redis:6379`, `mongo:27017`, etc.).
+Os manifestos contidos na pasta `/k8s` sobem os serviços compartilhados de infraestrutura (PostgreSQL, RabbitMQ, Redis, MongoDB, Prometheus, Tempo, Loki, Promtail, Grafana, Kong e Konga) no namespace ativo (por padrão, `default`). No Kubernetes, o Prometheus consulta as métricas de containers do endpoint cAdvisor do kubelet. A comunicação interna é realizada de forma transparente utilizando a resolução de nomes de serviço do Kubernetes (`rabbitmq:5672`, `postgres:5432`, `redis:6379`, `mongo:27017`, etc.).
 
 ### Subir a Infraestrutura
 
@@ -98,7 +98,7 @@ O script `deploy.sh` aplica e aguarda cada serviço ficar disponível na seguint
 2. **PostgreSQL** — aplica os manifestos e aguarda o rollout.
 3. **Redis** — aplica os manifestos e aguarda o rollout.
 4. **MongoDB** — aplica os manifestos e aguarda o rollout.
-5. **cAdvisor e Prometheus** — aplica o DaemonSet do cAdvisor, a configuração de scrape e o Deployment do Prometheus.
+5. **Prometheus** — configura o scrape do endpoint cAdvisor do kubelet via API server e aguarda o rollout.
 6. **Tempo** — aplica os manifestos e aguarda o rollout.
 7. **Logs (Loki + Promtail)** — aplica os manifestos da pasta `/k8s/logs`.
 8. **Grafana** — aplica via Kustomize (`kubectl apply -k`) e aguarda o rollout.
@@ -116,7 +116,7 @@ Para descer e remover toda a infraestrutura, execute o script `down.sh` na raiz 
 
 O script `down.sh` remove os recursos na ordem inversa e realiza a limpeza completa:
 
-1. Remove **RabbitMQ**, **PostgreSQL**, **Redis**, **MongoDB**, **Tempo**, **Logs**, **Prometheus**, **cAdvisor** e **Grafana**.
+1. Remove **RabbitMQ**, **PostgreSQL**, **Redis**, **MongoDB**, **Tempo**, **Logs**, **Prometheus** e **Grafana**, além de qualquer DaemonSet/Service antigo do cAdvisor.
 2. Remove o stack **Kong / Konga** via Kustomize.
 3. Remove os jobs temporários (`kong-restore`, `kong-migrations`, `konga-prepare`).
 4. Remove o **PVC** do PostgreSQL do Kong (`kong-postgres-pvc`).
@@ -190,7 +190,7 @@ O projeto conta com um stack completo de observabilidade (métricas, logs e trac
 
 ### Fluxo de Observabilidade
 
-- **Métricas**: O **Prometheus** coleta as métricas das APIs e do **cAdvisor**; o cAdvisor expõe CPU e memória dos containers para visualização no Grafana.
+- **Métricas**: O **Prometheus** coleta as métricas das APIs e CPU/memória dos containers. No Compose, usa o cAdvisor; no Kubernetes, consulta o endpoint `/metrics/cadvisor` do kubelet via API server.
 - **Logs**: O **Promtail** coleta os logs dos containers e os envia para o **Loki**, que podem ser consultados no **Grafana**.
 - **Traces**: Os microsserviços .NET enviam traces via OpenTelemetry (OTLP) para o **Tempo**, que também são visualizados no **Grafana**.
 
@@ -298,16 +298,25 @@ As seguintes variáveis de ambiente configuram a comunicação dos microsserviç
 
 ## Dashboard do worker de payments
 
-O dashboard inclui CPU e memória do container do worker, coletadas pelo cAdvisor e consultadas no Prometheus, além dos logs do worker consultados no Loki. Ele é provisionado automaticamente pelo Docker Compose e pelo Kustomize do Grafana no Kubernetes; os dashboards de Users e Catalog são mantidos.
+O dashboard inclui CPU e memória do container do worker, consultadas no Prometheus, além dos logs consultados no Loki. No Compose, as métricas vêm do cAdvisor; no Kubernetes, do endpoint cAdvisor do kubelet, com labels de namespace, pod e container. O dashboard é provisionado nos dois ambientes; os dashboards de Users e Catalog são mantidos.
 
-No Compose, o cAdvisor fica disponível em `http://localhost:8085/metrics`. No Kubernetes, o `deploy.sh` aplica o DaemonSet do cAdvisor e a descoberta de endpoints configurada no Prometheus.
+No Compose, o cAdvisor fica disponível em `http://localhost:8085/metrics`. No Kubernetes, o `deploy.sh` configura o Prometheus para coletar `/metrics/cadvisor` dos nós por meio do API server; o Prometheus usa seu ServiceAccount e a permissão `get` em `nodes/proxy`.
 
 ### Remover a instalação antiga do Zabbix no Docker Desktop
 
 Se o Zabbix já foi aplicado ao cluster local, execute:
 
 ```bash
-sh ./remove-zabbix-k8s-local.sh
+kubectl --context docker-desktop -n default delete deployment zabbix-postgres zabbix-server zabbix-web kube-state-metrics --ignore-not-found
+kubectl --context docker-desktop -n default delete daemonset zabbix-agent2 cadvisor --ignore-not-found
+kubectl --context docker-desktop -n default delete service zabbix-postgres zabbix-server zabbix-web kube-state-metrics cadvisor --ignore-not-found
+kubectl --context docker-desktop -n default delete pvc zabbix-postgres-pvc --ignore-not-found
+kubectl --context docker-desktop -n default delete secret zabbix-secrets --ignore-not-found
+kubectl --context docker-desktop delete clusterrole kube-state-metrics --ignore-not-found
+kubectl --context docker-desktop delete clusterrolebinding kube-state-metrics --ignore-not-found
+kubectl --context docker-desktop -n default apply -f ./k8s/prometheus/configmap.yaml
+kubectl --context docker-desktop -n default rollout restart deployment/prometheus
+kubectl --context docker-desktop -n default rollout status deployment/prometheus --timeout=180s
 ```
 
-O script usa o contexto `docker-desktop`, remove os recursos do Zabbix, a Secret e o PVC local do banco (incluindo os dados armazenados), e então aplica o cAdvisor e atualiza o scrape do Prometheus para a configuração nova. Para outro contexto, defina `KUBE_CONTEXT` ao executar o script.
+Esses comandos removem a instalação antiga do Zabbix, o DaemonSet independente do cAdvisor e atualizam o Prometheus para coletar as métricas pelo kubelet. A remoção do PVC elimina o acesso aos dados armazenados do Zabbix.
