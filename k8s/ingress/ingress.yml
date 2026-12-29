@@ -12,7 +12,17 @@ spec:
   rules:
     - http:
         paths:
-          - path: /api
+           # Kong - User Service
+          - path: /user-service
+            pathType: Prefix
+            backend:
+              service:
+                name: kong
+                port:
+                  number: 8000
+
+          # Kong - Campaign Service
+          - path: /campign-service
             pathType: Prefix
             backend:
               service:
