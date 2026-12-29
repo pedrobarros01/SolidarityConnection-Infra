@@ -71,6 +71,7 @@ jobs:
             --from-literal=connection-string-catalog="${{ secrets.POSTGRES_CONNECTION_CATALOG }}" \
             --from-literal=connection-string-payments="${{ secrets.POSTGRES_CONNECTION_PAYMENTS }}" \
             --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f ./k8s/postgres/configmap.yaml
           kubectl apply -f ./k8s/postgres/deployment.yaml
           kubectl apply -f ./k8s/postgres/service.yaml
           echo "Aguardando postgres ficar disponivel"
@@ -79,6 +80,26 @@ jobs:
           --namespace="${{ env.NAMESPACE }}" \
           --timeout=120s
           echo "Postgres ficou disponivel"
+
+      - name: Aplicando keycloak
+        env:
+          KEYCLOAK_ADMIN_USERNAME: ${{ secrets.KEYCLOAK_ADMIN_USERNAME }}
+          KEYCLOAK_ADMIN_PASSWORD: ${{ secrets.KEYCLOAK_ADMIN_PASSWORD }}
+        run: |
+          echo "Aplicando keycloak da aplicação"
+          kubectl create secret generic keycloak-secret -n ${{ env.NAMESPACE }} \
+            --from-literal=keycloak-admin-username="${KEYCLOAK_ADMIN_USERNAME:-admin}" \
+            --from-literal=keycloak-admin-password="${KEYCLOAK_ADMIN_PASSWORD:-admin}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f ./k8s/keycloak/configmap.yaml
+          kubectl apply -f ./k8s/keycloak/deployment.yaml
+          kubectl apply -f ./k8s/keycloak/service.yaml
+          echo "Aguardando keycloak ficar disponivel"
+          kubectl rollout status \
+          deployment/keycloak \
+          --namespace="${{ env.NAMESPACE }}" \
+          --timeout=180s
+          echo "Keycloak ficou disponivel"
       - name: Aplicando redis
         run: |
           echo "Aplicando redis da aplicação"

@@ -65,7 +65,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(http_requests_received_total{job=\"users-api\"}[5m])) * 60",
+                        "expr": "sum(rate(http_requests_received_total{job=\"solidarity-connection-users-service\"}[5m])) * 60",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -180,7 +180,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(\r\n  0.95,\r\n  rate(http_request_duration_seconds_bucket{job=\"users-api\"}[5m])\r\n) * 1000",
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"solidarity-connection-users-service\"}[5m]))) * 1000",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -295,7 +295,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(\r\n  sum(rate(http_requests_received_total{job=\"users-api\", code=~\"[45]..\"}[5m]))\r\n  /\r\n  sum(rate(http_requests_received_total{job=\"users-api\"}[5m]))\r\n) * 100",
+                        "expr": "(\r\n  sum(rate(http_requests_received_total{job=\"solidarity-connection-users-service\", code=~\"[45]..\"}[5m]))\r\n  /\r\n  sum(rate(http_requests_received_total{job=\"solidarity-connection-users-service\"}[5m]))\r\n) * 100",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -380,7 +380,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(http_requests_received_total{job=\"users-api\"})",
+                        "expr": "sum(http_requests_received_total{job=\"solidarity-connection-users-service\"})",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -465,11 +465,11 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (status_family) (\r\n  label_replace(\r\n    increase(http_request_duration_seconds_count{job=\"users-api\"}[30m]),\r\n    \"status_family\",\r\n    \"${1}xx\",\r\n    \"code\",\r\n    \"(^\\\\d).+\"\r\n  )\r\n) \r\n",
+                        "expr": "sum by (status_family) (\r\n  label_replace(\r\n    increase(http_request_duration_seconds_count{job=\"solidarity-connection-users-service\"}[30m]),\r\n    \"status_family\",\r\n    \"${1}xx\",\r\n    \"code\",\r\n    \"(^\\\\d).+\"\r\n  )\r\n) \r\n",
                         "format": "time_series",
                         "instant": true,
                         "interval": "",
-                        "legendFormat": "{{label_name}}",
+                        "legendFormat": "{{status_family}}",
                         "range": false
                       },
                       "version": "v0"
@@ -679,7 +679,7 @@
                       "spec": {
                         "direction": "backward",
                         "editorMode": "builder",
-                        "expr": "{app=\"users-api\"} |= ``",
+                        "expr": "{app=\"solidarity-connection-users-api\"} |= ``",
                         "queryType": "range"
                       },
                       "version": "v0"

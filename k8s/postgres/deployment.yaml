@@ -37,16 +37,23 @@ spec:
         volumeMounts:
         - name: postgres-data
           mountPath: /var/lib/postgresql/data
+        - name: postgres-init
+          mountPath: /docker-entrypoint-initdb.d/init.sql
+          subPath: init.sql
+          readOnly: true
         livenessProbe:
           exec:
-            command: ["pg_isready", "-U", "solid_user", "-d", "solid_main"]
+            command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
           initialDelaySeconds: 15
           periodSeconds: 10
         readinessProbe:
           exec:
-            command: ["pg_isready", "-U", "solid_user", "-d", "solid_main"]
+            command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
           initialDelaySeconds: 15
           periodSeconds: 10
       volumes:
       - name: postgres-data
         emptyDir: {}
+      - name: postgres-init
+        configMap:
+          name: postgres-init

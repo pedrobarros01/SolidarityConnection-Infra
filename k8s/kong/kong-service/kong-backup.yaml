@@ -16,7 +16,7 @@ services:
   tls_verify: ~
   enabled: true
   tls_verify_depth: ~
-  host: solidarity-connection-users-service
+  host: campaign-api
   tags: []
   created_at: 1787874241
   protocol: http
@@ -34,12 +34,12 @@ services:
   tls_verify: ~
   enabled: true
   tls_verify_depth: ~
-  host: users-api-service
+  host: solidarity-connection-users-service
   tags: ~
   created_at: 1787873923
   protocol: http
   client_certificate: ~
-  port: 8080
+  port: 80
   id: e7550091-15ce-5388-bc5d-2dc61442c715
 routes:
 - updated_at: 1788453758
@@ -114,7 +114,7 @@ routes:
   created_at: 1788050903
   strip_path: false
   paths:
-  - ~/user-service/(Health)
+  - ~/user-service/(health)$
   request_buffering: true
   hosts: ~
   response_buffering: true
@@ -141,7 +141,7 @@ routes:
   created_at: 1787873923
   strip_path: false
   paths:
-  - ~/user-service/(metrics)
+  - ~/user-service/(metrics)$
   request_buffering: true
   hosts: ~
   response_buffering: true

@@ -3,6 +3,8 @@
 .env.*
 *.key
 *.secret
+k8s/**/secret.yaml
+k8s/**/secret.yml
 
 # Python
 __pycache__/

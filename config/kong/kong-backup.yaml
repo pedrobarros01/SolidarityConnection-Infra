@@ -3,9 +3,9 @@ _transform: false
 services:
 - connect_timeout: 60000
   enabled: true
-  host: solidarity-connection-users-service
+  host: campaign
   name: campaign-service
-  port: 8082
+  port: 8080
   protocol: http
   read_timeout: 60000
   retries: 5
@@ -58,9 +58,9 @@ services:
     - campaign
 - connect_timeout: 60000
   enabled: true
-  host: host.docker.internal
+  host: users
   name: users-service
-  port: 8081
+  port: 8080
   protocol: http
   read_timeout: 60000
   retries: 5
@@ -119,7 +119,7 @@ services:
     name: user-service-health
     path_handling: v1
     paths:
-    - ~/user-service/(Health)
+    - ~/user-service/(health)$
     plugins:
     - config:
         add:
@@ -216,7 +216,7 @@ services:
     name: user-service-metrics
     path_handling: v1
     paths:
-    - ~/user-service/(metrics)
+    - ~/user-service/(metrics)$
     plugins:
     - config:
         add:

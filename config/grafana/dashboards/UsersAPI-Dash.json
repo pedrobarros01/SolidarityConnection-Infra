@@ -180,7 +180,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(\r\n  0.95,\r\n  rate(http_request_duration_seconds_bucket{job=\"users-api\"}[5m])\r\n) * 1000",
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"users-api\"}[5m]))) * 1000",
                         "legendFormat": "__auto",
                         "range": true
                       },
@@ -469,7 +469,7 @@
                         "format": "time_series",
                         "instant": true,
                         "interval": "",
-                        "legendFormat": "{{label_name}}",
+                        "legendFormat": "{{status_family}}",
                         "range": false
                       },
                       "version": "v0"
@@ -675,7 +675,7 @@
                       "spec": {
                         "direction": "backward",
                         "editorMode": "builder",
-                        "expr": "{container=\"fcg-users\"} |= ``",
+                        "expr": "{container=\"solid-users\"} |= ``",
                         "queryType": "range"
                       },
                       "version": "v0"

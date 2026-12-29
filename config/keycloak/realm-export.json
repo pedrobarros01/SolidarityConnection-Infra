@@ -1,0 +1,67 @@
+{
+  "realm": "solidarity-connection",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "Doador",
+        "description": "Perfil de doador da plataforma SolidarityConnection"
+      },
+      {
+        "name": "GestorONG",
+        "description": "Perfil administrativo de gestor da ONG Esperança Solidária"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "solidarity-connection-users-api",
+      "name": "SolidarityConnection.Users API",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "solidarity-connection-users-secret",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": true,
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "username": "gestor@esperancasolidaria.org",
+      "email": "gestor@esperancasolidaria.org",
+      "firstName": "Gestor",
+      "lastName": "ONG",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Gestor@123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "GestorONG"
+      ]
+    },
+    {
+      "username": "service-account-solidarity-connection-users-api",
+      "enabled": true,
+      "serviceAccountClientId": "solidarity-connection-users-api",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "view-realm",
+          "manage-realm"
+        ]
+      }
+    }
+  ]
+}

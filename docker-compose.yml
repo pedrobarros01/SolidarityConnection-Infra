@@ -12,11 +12,34 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./config/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U solid_user -d solid_main"]
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - solid-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: solid-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8080
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config/keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
     networks:
       - solid-network
 
@@ -76,17 +99,17 @@ services:
       - "8081:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=solidaritydb;Database=users;Username=solid_user;Password=solid_password
-      - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__Username=solid_user
-      - RabbitMQ__Password=solid_password
-      - RabbitMQ__VirtualHost=/
-      - Jwt__Key=ChaveSuperSecretaECompridaDeExemplo123!
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+      - ConnectionStrings__DefaultConnection=Host=solidaritydb;Port=5432;Database=solidarity_connection_users;Username=solid_user;Password=solid_password
+      - Keycloak__BaseUrl=http://keycloak:8080
+      - Keycloak__Realm=solidarity-connection
+      - Keycloak__ClientId=solidarity-connection-users-api
+      - Keycloak__ClientSecret=solidarity-connection-users-secret
+      - Keycloak__RequireHttpsMetadata=false
+      - Database__AutoEnsureCreated=true
     depends_on:
-      fiapcloudgames:
+      solidaritydb:
         condition: service_healthy
-      rabbitmq:
+      keycloak:
         condition: service_healthy
     networks:
       - solid-network
@@ -103,7 +126,7 @@ services:
       - RabbitMQ__VirtualHost=/
       - RabbitMQ__KeyQueuePaymentProcessed=payment.processed
     depends_on:
-      fiapcloudgames:
+      solidaritydb:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
@@ -130,7 +153,7 @@ services:
       - Jwt__SigningKey=ChaveSuperSecretaECompridaDeExemplo123!
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
     depends_on:
-      fiapcloudgames:
+      solidaritydb:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
