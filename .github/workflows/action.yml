@@ -246,5 +246,5 @@ jobs:
       - name: Aplicando ingress
         run: |
           echo "Aplicando ingress da aplicação"
-          kubectl apply -f ./k8s/ingress/ingress.yaml
+          kubectl apply -f ./k8s/ingress/ingress.yml
           echo "Ingress aplicado"
