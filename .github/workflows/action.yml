@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -266,5 +267,6 @@ jobs:
       - name: Aplicando ingress
         run: |
           echo "Aplicando ingress da aplicação"
+          kubectl apply -f ./k8s/ingress/ingressclass.yml
           kubectl apply -f ./k8s/ingress/ingress.yml
           echo "Ingress aplicado"
