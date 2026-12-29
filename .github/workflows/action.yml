@@ -3,7 +3,7 @@ name: Pipeline Infra
 on:
   push:
     branches:
-      - production
+      - main
 
 jobs:
   deploy:
