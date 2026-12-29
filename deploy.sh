@@ -183,7 +183,6 @@ kubectl create secret generic kong-secrets \
   -n "${NAMESPACE}" \
   --from-literal=KONG_DB_PASSWORD="${KONG_DB_PASSWORD:-kong}" \
   --from-literal=KONGA_TOKEN_SECRET="${KONGA_TOKEN_SECRET:-konga}" \
-  --from-literal=JWT_SECRET="${KONGA_JWT_TOKEN_SECRET:-ChaveSuperSecretaECompridaDeExemplo123!}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 kubectl apply -k ./k8s/kong

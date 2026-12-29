@@ -5,62 +5,12 @@
   "editable": true,
   "panels": [
     {
-      "datasource": "Prometheus",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "cores"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 0,
-        "y": 0
-      },
-      "id": 1,
-      "targets": [
-        {
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\".*doacao.*\", name!=\"\"}[5m]))",
-          "legendFormat": "{{name}}",
-          "refId": "A"
-        }
-      ],
-      "title": "CPU do worker de doacao",
-      "type": "timeseries"
-    },
-    {
-      "datasource": "Prometheus",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 0
-      },
-      "id": 2,
-      "targets": [
-        {
-          "expr": "container_memory_working_set_bytes{name=~\".*doacao.*\", name!=\"\"}",
-          "legendFormat": "{{name}}",
-          "refId": "A"
-        }
-      ],
-      "title": "Memória do worker de doacao",
-      "type": "timeseries"
-    },
-    {
       "datasource": "Loki",
       "gridPos": {
         "h": 12,
         "w": 24,
         "x": 0,
-        "y": 9
+        "y": 0
       },
       "id": 3,
       "options": {
@@ -84,17 +34,14 @@
   ],
   "schemaVersion": 39,
   "tags": [
-    "containers",
     "doacao",
-    "cpu",
-    "memory",
     "logs"
   ],
   "time": {
     "from": "now-1h",
     "to": "now"
   },
-  "title": "Doacao Worker - CPU, Memória e Logs",
+  "title": "Doacao Worker - Logs",
   "uid": "doacao-worker-resources",
-  "version": 1
+  "version": 2
 }

@@ -68,8 +68,8 @@ jobs:
             --from-literal=postgres-username=${{secrets.POSTGRES_USERNAME}} \
             --from-literal=postgres-password=${{ secrets.POSTGRES_PASSWORD }} \
             --from-literal=connection-string-users="${{ secrets.POSTGRES_CONNECTION_USER }}" \
-            --from-literal=connection-string-catalog="${{ secrets.POSTGRES_CONNECTION_CATALOG }}" \
-            --from-literal=connection-string-payments="${{ secrets.POSTGRES_CONNECTION_PAYMENTS }}" \
+            --from-literal=connection-string-campaign="${{ secrets.POSTGRES_CONNECTION_CAMPAIGN }}" \
+            --from-literal=connection-string-doacao="${{ secrets.POSTGRES_CONNECTION_DOACAO }}" \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl apply -f ./k8s/postgres/configmap.yaml
           kubectl apply -f ./k8s/postgres/deployment.yaml
@@ -185,7 +185,6 @@ jobs:
             -n "${{ env.NAMESPACE }}" \
             --from-literal=KONG_DB_PASSWORD="${{ secrets.KONG_DB_PASSWORD }}" \
             --from-literal=KONGA_TOKEN_SECRET="${{ secrets.KONGA_TOKEN_SECRET }}" \
-            --from-literal=JWT_SECRET="${{ secrets.KONGA_JWT_TOKEN_SECRET }}" \
             --dry-run=client \
             -o yaml | kubectl apply -f -
 
