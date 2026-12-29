@@ -43,7 +43,7 @@ jobs:
 
       - name: Aplicando storageclass
         run: |
-          kubectl apply -f ./k8s/storageclass.yaml
+          kubectl apply -f ./k8s/storageclass.yml
 
       - name: Aplicando rabbitmq
         run: |
