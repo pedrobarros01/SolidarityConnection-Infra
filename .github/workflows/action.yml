@@ -79,7 +79,7 @@ jobs:
           --namespace="${{ env.NAMESPACE }}" \
           --timeout=120s
           echo "Postgres ficou disponivel"
-      - name: Aplicando postgres
+      - name: Aplicando redis
         run: |
           echo "Aplicando redis da aplicação"
           kubectl create secret generic redis-secret -n ${{ env.NAMESPACE }} \
@@ -111,18 +111,6 @@ jobs:
           --namespace="${{ env.NAMESPACE }}" \
           --timeout=120s
           echo "Mongo ficou disponivel"
-
-      - name: Aplicando elasticsearch
-        run: |
-          echo "Aplicando elasticsearch da aplicação"
-          kubectl apply -f ./k8s/elasticsearch/deployment.yaml
-          kubectl apply -f ./k8s/elasticsearch/service.yaml
-          echo "Aguardando elasticsearch ficar disponivel"
-          kubectl rollout status \
-          deployment/elasticsearch \
-          --namespace="${{ env.NAMESPACE }}" \
-          --timeout=300s
-          echo "Elasticsearch ficou disponivel"
 
       - name: Aplicando prometheus
         run: |
