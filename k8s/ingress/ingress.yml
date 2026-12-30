@@ -22,7 +22,7 @@ spec:
                   number: 8000
 
           # Kong - Campaign Service
-          - path: /campign-service
+          - path: /campaign-service
             pathType: Prefix
             backend:
               service:

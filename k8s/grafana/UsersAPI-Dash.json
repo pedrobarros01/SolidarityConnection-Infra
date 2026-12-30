@@ -593,7 +593,7 @@
                             "scope": "resource",
                             "tag": "service.name",
                             "value": [
-                              "fcg-users-api"
+                              "solidarity-connection-users-service"
                             ],
                             "valueType": "string"
                           }

@@ -198,6 +198,33 @@ routes:
   hosts: ~
   response_buffering: true
   id: c5e8d0a5-0484-520e-83e9-d68ddaf9e8ee
+- updated_at: 1788453758
+  name: user-service-swagger
+  sources: ~
+  preserve_host: false
+  destinations: ~
+  path_handling: v1
+  methods:
+  - GET
+  regex_priority: 0
+  service: e7550091-15ce-5388-bc5d-2dc61442c715
+  protocols:
+  - http
+  - https
+  https_redirect_status_code: 426
+  tags:
+  - swagger
+  - user
+  snis: ~
+  headers: ~
+  created_at: 1788453758
+  strip_path: false
+  paths:
+  - ~/user-service/(swagger/.*)$
+  request_buffering: true
+  hosts: ~
+  response_buffering: true
+  id: 7898e09c-e99e-4854-bdb1-b6625f13ba71
 plugins:
 - instance_name: ~
   name: request-transformer
@@ -427,3 +454,41 @@ plugins:
   - http
   - https
   id: f25e4c03-fc1a-53e9-9b8c-0f48349121b2
+- instance_name: ~
+  name: request-transformer
+  tags: ~
+  enabled: true
+  consumer: ~
+  updated_at: 1788453758
+  created_at: 1788453758
+  config:
+    add:
+      body: []
+      querystring: []
+      headers: []
+    http_method: ~
+    rename:
+      body: []
+      querystring: []
+      headers: []
+    remove:
+      body: []
+      querystring: []
+      headers: []
+    replace:
+      uri: /$(uri_captures[1])
+      querystring: []
+      body: []
+      headers: []
+    append:
+      body: []
+      querystring: []
+      headers: []
+  route: 7898e09c-e99e-4854-bdb1-b6625f13ba71
+  service: ~
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  id: 2b5b5e7f-6eec-4377-9198-b38865d0d4e2
